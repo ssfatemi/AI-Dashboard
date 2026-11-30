@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AvalAI Panel</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">AvalAI <span>Panel</span></div>
+  <div class="topbar-spacer"></div>
+  <span id="key-status" class="pill" title="API key status"></span>
+  <button id="btn-check" class="btn ghost" title="Ask AvalAI which models your key can use">Check my models</button>
+  <button id="btn-settings" class="btn ghost">Settings</button>
+  <button id="btn-logs" class="btn ghost">Logs <span id="log-badge" class="badge" hidden>0</span></button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <input id="model-search" class="input" type="search" placeholder="Search models…" autocomplete="off">
+    <nav id="model-list" aria-label="Models"></nav>
+  </aside>
+
+  <main class="main">
+    <section id="workspace" class="workspace">
+      <div class="empty">Pick a model on the left to begin.</div>
+    </section>
+    <section id="results" class="results" aria-live="polite"></section>
+  </main>
+</div>
+
+<section id="log-drawer" class="drawer" hidden>
+  <div class="drawer-bar">
+    <strong>Request log</strong>
+    <label class="check"><input type="checkbox" id="log-errors-only"> errors only</label>
+    <span class="topbar-spacer"></span>
+    <button id="log-refresh" class="btn small">Refresh</button>
+    <button id="log-download" class="btn small">Download .jsonl</button>
+    <button id="log-clear" class="btn small danger">Clear</button>
+    <button id="log-close" class="btn small">Close</button>
+  </div>
+  <div class="drawer-body">
+    <ul id="log-list" class="log-list"></ul>
+    <div id="log-detail" class="log-detail"><div class="muted pad">Select a request to inspect it.</div></div>
+  </div>
+</section>
+
+<dialog id="settings-dialog">
+  <form method="dialog" id="settings-form">
+    <h3>Settings</h3>
+    <label class="field">
+      <span>API base URL</span>
+      <input id="set-base" class="input" type="text" spellcheck="false">
+      <small class="muted">Primary: https://api.avalai.ir/v1 &nbsp;·&nbsp; Mirror: https://api.avalapis.ir/v1</small>
+    </label>
+    <label class="field">
+      <span>API key</span>
+      <input id="set-key" class="input" type="password" autocomplete="off" spellcheck="false" placeholder="">
+      <small id="set-key-hint" class="muted"></small>
+    </label>
+    <div class="dialog-actions">
+      <button type="button" id="set-reset" class="btn danger" title="Wipe key, logs, history and generated files">Factory reset…</button>
+      <button type="button" id="set-clear-key" class="btn danger">Remove saved key</button>
+      <span class="topbar-spacer"></span>
+      <button type="button" id="set-cancel" class="btn">Cancel</button>
+      <button type="submit" class="btn primary" id="set-save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="reset-dialog">
+  <form method="dialog" id="reset-form">
+    <h3>Factory reset</h3>
+    <p class="muted">Use this before sending the folder to someone else. This cannot be undone.</p>
+    <label class="check block"><input type="checkbox" name="scope" value="settings" checked> API key &amp; settings</label>
+    <label class="check block"><input type="checkbox" name="scope" value="logs" checked> Request log</label>
+    <label class="check block"><input type="checkbox" name="scope" value="history" checked> Run history (prompts, parameters)</label>
+    <label class="check block"><input type="checkbox" name="scope" value="outputs" checked> Generated images &amp; audio (<code>outputs/</code>)</label>
+    <label class="field" style="margin-top:12px">
+      <span>Type RESET to confirm</span>
+      <input id="reset-confirm" class="input" type="text" autocomplete="off" spellcheck="false">
+    </label>
+    <p id="reset-env" class="muted" hidden>Note: the AVALAI_API_KEY environment variable is set on this computer; it is not stored in the folder and is not removed.</p>
+    <div class="dialog-actions">
+      <span class="topbar-spacer"></span>
+      <button type="button" id="reset-cancel" class="btn">Cancel</button>
+      <button type="submit" id="reset-go" class="btn danger" disabled>Delete selected</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

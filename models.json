@@ -1,0 +1,76 @@
+{
+  "_note": "Model registry. Edit freely - it is re-read on every request. 'adapter' decides how the request is built: images | chat_image | chat_text | audio_speech | audio_transcribe. 'params' is either the name of a shared set in param_sets or an inline list. A param with an empty value is NOT sent, so requests stay minimal. Use the 'Extra JSON' box in the UI for anything provider-specific.",
+  "param_sets": {
+    "gpt_image": [
+      {"name": "size", "label": "Size", "type": "select", "options": ["1024x1024", "1536x1024", "1024x1536", "auto"]},
+      {"name": "quality", "label": "Quality", "type": "select", "options": ["low", "medium", "high", "auto"]},
+      {"name": "n", "label": "Images (n)", "type": "number", "min": 1, "max": 10},
+      {"name": "output_format", "label": "Format", "type": "select", "options": ["png", "jpeg", "webp"]},
+      {"name": "background", "label": "Background", "type": "select", "options": ["transparent", "opaque", "auto"]}
+    ],
+    "images_generic": [
+      {"name": "size", "label": "Size", "type": "combo", "options": ["1024x1024", "1536x1024", "1024x1536", "1K", "2K", "4K"]},
+      {"name": "n", "label": "Images (n)", "type": "number", "min": 1, "max": 10},
+      {"name": "response_format", "label": "Response format", "type": "select", "options": ["b64_json", "url"]}
+    ],
+    "images_negative": [
+      {"name": "size", "label": "Size", "type": "combo", "options": ["1024x1024", "1536x1024", "1024x1536"]},
+      {"name": "n", "label": "Images (n)", "type": "number", "min": 1, "max": 4},
+      {"name": "negative_prompt", "label": "Negative prompt", "type": "textarea"},
+      {"name": "response_format", "label": "Response format", "type": "select", "options": ["b64_json", "url"]}
+    ],
+    "chat_image": [
+      {"name": "aspect_ratio", "label": "Aspect ratio", "type": "select", "path": "image_config.aspect_ratio", "options": ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"]},
+      {"name": "image_size", "label": "Resolution", "type": "select", "path": "image_config.image_size", "options": ["1K", "2K", "4K"]}
+    ],
+    "chat_text": [
+      {"name": "system", "label": "System prompt", "type": "textarea", "target": "_meta"},
+      {"name": "temperature", "label": "Temperature", "type": "number", "min": 0, "max": 2, "step": 0.1},
+      {"name": "max_tokens", "label": "Max tokens", "type": "number", "min": 1}
+    ],
+    "tts": [
+      {"name": "voice", "label": "Voice", "type": "select", "options": ["alloy", "ash", "ballad", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer", "verse"], "default": "alloy"},
+      {"name": "response_format", "label": "Format", "type": "select", "options": ["mp3", "opus", "aac", "flac", "wav", "pcm"]},
+      {"name": "speed", "label": "Speed", "type": "number", "min": 0.25, "max": 4, "step": 0.05},
+      {"name": "instructions", "label": "Voice instructions", "type": "textarea"}
+    ],
+    "stt": [
+      {"name": "language", "label": "Language (ISO code)", "type": "text"},
+      {"name": "response_format", "label": "Response format", "type": "select", "options": ["json", "text", "verbose_json", "srt", "vtt"]},
+      {"name": "temperature", "label": "Temperature", "type": "number", "min": 0, "max": 1, "step": 0.1}
+    ]
+  },
+  "models": [
+    {"id": "gpt-image-2.5-flare", "label": "GPT Image 2.5 Flare", "description": "OpenAI's newest image model and the sensible default: fast, good prompt following, and it can both create images from text and edit images you upload (several at once, with an optional mask). Pick this first unless you need maximum edit precision.", "category": "image", "adapter": "images", "note": "Latest general default: faster generation and editing", "supports": {"edit": true}, "inputs": {"image": {"max": 16, "accept": ["image/png", "image/jpeg", "image/webp"], "max_mb": 50}, "mask": {"max": 1, "accept": ["image/png"], "max_mb": 50}}, "params": "gpt_image"},
+    {"id": "gpt-image-2.5-sunburst", "label": "GPT Image 2.5 Sunburst", "description": "The premium sibling of Flare. Slower to generate, but follows edit instructions more precisely, so it suits careful edits, compositing several references, and work where small details matter. Costs more than Flare.", "category": "image", "adapter": "images", "note": "Premium: tighter edit precision, slower", "supports": {"edit": true}, "inputs": {"image": {"max": 16, "accept": ["image/png", "image/jpeg", "image/webp"], "max_mb": 50}, "mask": {"max": 1, "accept": ["image/png"], "max_mb": 50}}, "params": "gpt_image"},
+    {"id": "gpt-image-2", "label": "GPT Image 2", "description": "Previous-generation OpenAI image model with strong prompt adherence and good editing. A solid choice if you want output consistent with older results, or if 2.5 is unavailable on your account.", "category": "image", "adapter": "images", "supports": {"edit": true}, "inputs": {"image": {"max": 16, "accept": ["image/png", "image/jpeg", "image/webp"], "max_mb": 50}, "mask": {"max": 1, "accept": ["image/png"], "max_mb": 50}}, "params": "gpt_image"},
+    {"id": "gpt-image-1.5", "label": "GPT Image 1.5", "description": "An earlier advanced OpenAI image model for generation and editing (multiple input images and masks). Still capable; mostly useful for comparison with newer versions.", "category": "image", "adapter": "images", "supports": {"edit": true}, "inputs": {"image": {"max": 16, "accept": ["image/png", "image/jpeg", "image/webp"], "max_mb": 50}, "mask": {"max": 1, "accept": ["image/png"], "max_mb": 50}}, "params": "gpt_image"},
+    {"id": "gpt-image-1", "label": "GPT Image 1", "description": "OpenAI's original GPT Image model: good text rendering and editing with several input images. AvalAI limits it to higher account tiers (3-5), so it may be rejected on your key.", "category": "image", "adapter": "images", "note": "Tier 3-5 accounts only", "supports": {"edit": true}, "inputs": {"image": {"max": 16, "accept": ["image/png", "image/jpeg", "image/webp"], "max_mb": 50}, "mask": {"max": 1, "accept": ["image/png"], "max_mb": 50}}, "params": "gpt_image"},
+    {"id": "gpt-image-1-mini", "label": "GPT Image 1 Mini", "description": "A smaller, cheaper version of GPT Image 1. Good for quick drafts and many iterations before spending on a premium model; expect less fine detail.", "category": "image", "adapter": "images", "supports": {"edit": true}, "inputs": {"image": {"max": 16, "accept": ["image/png", "image/jpeg", "image/webp"], "max_mb": 50}, "mask": {"max": 1, "accept": ["image/png"], "max_mb": 50}}, "params": "gpt_image"},
+
+    {"id": "flux-1.1-pro", "label": "FLUX 1.1 Pro", "description": "Black Forest Labs' FLUX 1.1 Pro: fast, high-quality text-to-image with strong photorealism and composition. Generation only, no image input.", "category": "image", "adapter": "images", "supports": {"edit": false}, "params": "images_generic"},
+    {"id": "flux.1-kontext-pro", "label": "FLUX.1 Kontext Pro", "description": "FLUX Kontext is built for in-context image editing (change an existing picture by instruction while keeping its look). AvalAI lists it on the generations endpoint only, so this panel sends text only; to pass a reference image you would need the provider's field in Extra JSON.", "category": "image", "adapter": "images", "supports": {"edit": false}, "params": "images_generic"},
+    {"id": "flux.2-pro", "label": "FLUX.2 Pro", "description": "Black Forest Labs' FLUX.2 Pro, the newer FLUX generation with improved detail, prompt following and text in images. Text-to-image on AvalAI.", "category": "image", "adapter": "images", "supports": {"edit": false}, "params": "images_generic"},
+    {"id": "cf.flux-2-klein-9b", "label": "FLUX.2 Klein 9B (Cloudflare)", "description": "A compact, fast FLUX.2 variant served by Cloudflare. Good for quick, inexpensive drafts; quality is below FLUX.2 Pro.", "category": "image", "adapter": "images", "supports": {"edit": false}, "params": "images_generic"},
+
+    {"id": "qwen-image-2.0-pro", "label": "Qwen Image 2.0 Pro", "description": "Alibaba's professional Qwen image model, known for sharp typography (posters, signs, text-heavy layouts) with native 2K output. Text-to-image only.", "category": "image", "adapter": "images", "note": "Typography, 2K native", "supports": {"edit": false}, "params": "images_generic"},
+    {"id": "qwen-image-2.0", "label": "Qwen Image 2.0", "description": "Alibaba's unified Qwen image model: photorealistic generation at 2K, plus editing with a few reference images.", "category": "image", "adapter": "images", "supports": {"edit": true}, "inputs": {"image": {"max": 3, "accept": ["image/png", "image/jpeg", "image/webp"], "max_mb": 10}}, "params": "images_generic"},
+    {"id": "seedream-5-0-260128", "label": "Seedream 5.0", "description": "ByteDance (BytePlus) Seedream 5.0: strong photorealism and multi-image editing/reference, sizes up to 4K. Can output a sequence of related images and add a watermark by default; set Extra JSON {\"watermark\": false} to turn that off.", "category": "image", "adapter": "images", "supports": {"edit": true}, "inputs": {"image": {"max": 10, "accept": ["image/png", "image/jpeg", "image/webp"], "max_mb": 10}}, "params": "images_generic"},
+    {"id": "stability.sd3-5-large-v1:0", "label": "Stable Diffusion 3.5 Large", "description": "Stability AI's Stable Diffusion 3.5 Large: flexible open-style text-to-image with good prompt following. Supports a negative prompt to say what to avoid.", "category": "image", "adapter": "images", "supports": {"edit": false}, "params": "images_negative"},
+    {"id": "stability.stable-image-ultra-v1:1", "label": "Stable Image Ultra", "description": "Stability AI's top-quality model, tuned for detailed, photoreal and artistic images. Text-to-image with an optional negative prompt.", "category": "image", "adapter": "images", "supports": {"edit": false}, "params": "images_negative"},
+
+    {"id": "gemini-3-pro-image-preview", "label": "Gemini 3 Pro Image (Nano Banana Pro)", "description": "Google's Nano Banana Pro: reasoning-driven image generation and editing with accurate text and labelled diagrams, and many reference images for compositing. It answers with both an image and short text, and supports aspect ratio and 1K/2K/4K resolution.", "category": "image", "adapter": "chat_image", "note": "Called via chat/completions with image output. Check availability with 'Check my models'.", "supports": {"edit": true}, "inputs": {"image": {"max": 14, "accept": ["image/png", "image/jpeg", "image/webp"], "max_mb": 20}}, "params": "chat_image"},
+    {"id": "gemini-2.5-flash-image", "label": "Gemini 2.5 Flash Image (Nano Banana)", "description": "Google's original Nano Banana: fast, inexpensive conversational image generation and editing from a prompt plus a few images. Good for quick iterations; less precise than the Pro version.", "category": "image", "adapter": "chat_image", "note": "Called via chat/completions with image output. Check availability with 'Check my models'.", "supports": {"edit": true}, "inputs": {"image": {"max": 3, "accept": ["image/png", "image/jpeg", "image/webp"], "max_mb": 20}}, "params": "chat_image"},
+
+    {"id": "gpt-5.4", "label": "GPT-5.4", "description": "OpenAI's flagship GPT model for hard reasoning, writing, coding and analysis. It can also look at images you attach. This panel sends a single message (no chat history).", "category": "text", "adapter": "chat_text", "supports": {"vision": true}, "inputs": {"image": {"max": 10, "accept": ["image/png", "image/jpeg", "image/webp", "image/gif"], "max_mb": 20}}, "params": "chat_text"},
+    {"id": "gpt-5.4-mini", "label": "GPT-5.4 mini", "description": "A faster, cheaper GPT-5.4 for everyday writing, summaries and quick questions. It can also read attached images.", "category": "text", "adapter": "chat_text", "supports": {"vision": true}, "inputs": {"image": {"max": 10, "accept": ["image/png", "image/jpeg", "image/webp", "image/gif"], "max_mb": 20}}, "params": "chat_text"},
+    {"id": "gemini-2.5-pro", "label": "Gemini 2.5 Pro", "description": "Google's strongest Gemini 2.5 model for complex reasoning and long inputs. Accepts images as well as text.", "category": "text", "adapter": "chat_text", "supports": {"vision": true}, "inputs": {"image": {"max": 10, "accept": ["image/png", "image/jpeg", "image/webp"], "max_mb": 20}}, "params": "chat_text"},
+    {"id": "gemini-2.5-flash", "label": "Gemini 2.5 Flash", "description": "Google's fast, low-cost Gemini 2.5 model for everyday tasks. Accepts images as well as text.", "category": "text", "adapter": "chat_text", "supports": {"vision": true}, "inputs": {"image": {"max": 10, "accept": ["image/png", "image/jpeg", "image/webp"], "max_mb": 20}}, "params": "chat_text"},
+
+    {"id": "gpt-4o-mini-tts", "label": "GPT-4o mini TTS", "description": "OpenAI's steerable text-to-speech: besides the voice you can describe the style in 'Voice instructions' (for example calm, cheerful, whispering). Returns an audio file.", "category": "audio", "adapter": "audio_speech", "prompt_label": "Text to speak", "params": "tts"},
+    {"id": "tts-1-hd", "label": "TTS-1 HD", "description": "OpenAI text-to-speech tuned for higher audio quality; a little slower than TTS-1. Returns an audio file.", "category": "audio", "adapter": "audio_speech", "prompt_label": "Text to speak", "params": "tts"},
+    {"id": "tts-1", "label": "TTS-1", "description": "OpenAI's fast, low-latency text-to-speech; slightly lower quality than TTS-1 HD. Returns an audio file.", "category": "audio", "adapter": "audio_speech", "prompt_label": "Text to speak", "params": "tts"},
+    {"id": "whisper-1", "label": "Whisper-1 (speech to text)", "description": "OpenAI Whisper speech-to-text for many languages. Upload an audio file (up to 25 MB) and get a transcript; the optional hint helps with names and jargon.", "category": "audio", "adapter": "audio_transcribe", "prompt_label": "Context hint (optional)", "prompt_required": false, "inputs": {"audio": {"max": 1, "accept": ["audio/*", "video/mp4", "video/webm"], "max_mb": 25}}, "params": "stt"},
+    {"id": "gpt-4o-transcribe", "label": "GPT-4o Transcribe (speech to text)", "description": "OpenAI's GPT-4o based speech-to-text: generally more accurate than Whisper, especially on noisy audio and accents. Upload audio (up to 25 MB).", "category": "audio", "adapter": "audio_transcribe", "prompt_label": "Context hint (optional)", "prompt_required": false, "inputs": {"audio": {"max": 1, "accept": ["audio/*", "video/mp4", "video/webm"], "max_mb": 25}}, "params": "stt"}
+  ]
+}
