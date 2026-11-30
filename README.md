@@ -1,7 +1,9 @@
-# AvalAI Panel
+# AI Panel
 
-A small local web panel for using your AvalAI API: pick a model, attach inputs, write a prompt, get the output.
+A small local web panel for using your AI API: pick a model, attach inputs, write a prompt, get the output.
 Python standard library only - nothing to install.
+
+## You Need to Purchase AI credits (using AvalAI or Openrouter works fine)
 
 ## Run
 
